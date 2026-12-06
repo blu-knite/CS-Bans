@@ -12,8 +12,8 @@
  * @link http://craft-soft.ru/
 */
 
-$config->db_host	= '94.249.150.42';
-$config->db_user	= 'u1_Qzflao5qhL';
-$config->db_pass	= '7@o+mD3@fVt.pdrgcJ!jA3dx';
-$config->db_db	= 's1_databasez';
-$config->db_prefix	= 'amx';
+$config->db_host	= '';
+$config->db_user	= '';
+$config->db_pass	= '';
+$config->db_db	= '';
+$config->db_prefix	= '';
