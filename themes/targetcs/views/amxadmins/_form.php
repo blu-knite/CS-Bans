@@ -58,6 +58,30 @@ Yii::app()->clientScript->registerScript('adminactions', '
 		return false;
 	});
 
+	// Predefined role presets.
+	// Selecting a role replaces all currently selected access flags.
+	$(".role-preset").click(function() {
+		var roleFlags = String($(this).data("flags"));
+
+		// Clear all existing selections.
+		$(".adminflag").prop("checked", false);
+
+		// Apply the selected role flags.
+		for (var i = 0; i < roleFlags.length; i++) {
+			$(".adminflag").filter(function() {
+				return $(this).val() === roleFlags.charAt(i);
+			}).prop("checked", true);
+		}
+
+		// Update Select All state.
+		var allCB = $(".adminflag").length;
+		var chCB = $(".adminflag:checked").length;
+
+		$("#checkAllFlags").prop("checked", allCB === chCB);
+
+		return false;
+	});
+
 	$("#setFlags").click(function(){
 		var finputs = [];
 		$("input[id^=Amxadmins_accessflags]:checked").each(function(){
@@ -67,20 +91,24 @@ Yii::app()->clientScript->registerScript('adminactions', '
 		$("#flagsmodal").modal("hide");
 		return false;
 	});
+
 	$("#checkAllFlags").click(function(){
 		if(!$(this).prop("checked"))
 			$(".adminflag").prop("checked", false);
 		else
 			$(".adminflag:not(:last)").prop("checked", true);
 	});
+
 	$(".adminflag").bind("click", function(){
-		var allCB	= $(".adminflag").size();
-		var chCB	= $(".adminflag:checked").size();
+		var allCB = $(".adminflag").size();
+		var chCB = $(".adminflag:checked").size();
+
 		if(allCB == chCB)
 			$("#checkAllFlags").prop("checked", true);
 		else
 			$("#checkAllFlags").prop("checked", false);
 	});
+
     $("#removePwd").click(function(){
         if($(this).prop("checked")) {
             $("#Amxadmins_password").prop("disabled", true);
@@ -99,6 +127,7 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 	'enableAjaxValidation'=>false,
 ));
 	echo $form->errorSummary($model);
+
 	if ($model->isNewRecord) {
         echo $form->errorSummary($webadmins);
     }
@@ -183,20 +212,32 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 			)
 		);
 	endif;?>
+
 	<label for="Amxadmins_change">Change admin expiration</label>
+
 	<div class="row-fluid">
 		<div class="span2">
 
-			<label class="radio"><input id="Amxadmins_addtake_0" value="0" type="radio" name="Amxadmins[addtake]" checked /> Add</label>
+			<label class="radio">
+				<input id="Amxadmins_addtake_0" value="0" type="radio" name="Amxadmins[addtake]" checked />
+				Add
+			</label>
 
 			<?php if($model->long > 0): ?>
 
-				<label class="radio"><input id="Amxadmins_addtake_1" value="1" type="radio" name="Amxadmins[addtake]" /> Revoke</label>
+				<label class="radio">
+					<input id="Amxadmins_addtake_1" value="1" type="radio" name="Amxadmins[addtake]" />
+					Revoke
+				</label>
 
 			<?php endif ?>
 
-			<label class="radio"><input id="Amxadmins_addtake_2" value="2" type="radio" name="Amxadmins[addtake]"<?php echo $model->expired == 0 ? ' checked="checked"' : ''?> /> Forever</label>
+			<label class="radio">
+				<input id="Amxadmins_addtake_2" value="2" type="radio" name="Amxadmins[addtake]"<?php echo $model->expired == 0 ? ' checked="checked"' : ''?> />
+				Forever
+			</label>
 		</div>
+
 		<div class="offset2 span2">
 			<div class="input-append pull-right" style="padding-top: 5px">
 				<input class="input-small" name="Amxadmins[change]" id="Amxadmins_change" type="text" />
@@ -207,6 +248,7 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 
 	<?php
 	endif;
+
 	$this->beginWidget('bootstrap.widgets.TbModal',
 		array(
 			'id'=>'flagsmodal',
@@ -214,26 +256,74 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 				'style' => 'width: 600px; margin-left: -300px'
 			)
 	)); ?>
+
 	<div class="modal-header">
 		<a class="close" data-dismiss="modal" rel="tooltip" data-placement="left" title="Close">&times;</a>
 		<h4>Access Flags Selection</h4>
 	</div>
+
 	<div class="modal-body">
+
+		<h4>Predefined Role Access</h4>
+
+		<div class="row-fluid">
+			<?php
+			$rolePresets = array(
+				'Administrator' => 'bcdefghijklmnopqrstu',
+				'Sr. Moderator' => 'bcdefghijknopqstu',
+				'Moderator'     => 'bcdefhijopqstu',
+                'Premium Admin' => 'bcdeijpqrstu',
+				'Admin'         => 'bcdeijpqstu',
+				'Jr. Admin'     => 'bceijqstu',
+				'Premium'       => 'brstu',
+				'Gold VIP'      => 'bst',
+				'VIP'           => 'bt',
+			);
+
+			foreach ($rolePresets as $roleName => $roleFlags):
+			?>
+				<div class="span6" style="margin: 3px;">
+					<button
+						type="button"
+						class="btn btn-block role-preset"
+						data-flags="<?php echo CHtml::encode($roleFlags); ?>"
+					>
+						<?php echo CHtml::encode($roleName); ?>
+						<small>(<?php echo CHtml::encode($roleFlags); ?>)</small>
+					</button>
+				</div>
+			<?php endforeach; ?>
+		</div>
+
+		<hr>
+
+		<h4>Manual Access Flags</h4>
+
 		<label class="checkbox">
-			<input type="checkbox" id="checkAllFlags"> Select all (except z)
+			<input type="checkbox" id="checkAllFlags">
+			Select all (except z)
 		</label>
+
 		<?php
-			echo $form->checkboxListRow($model, 'accessflags', Amxadmins::getFlags(), array('class' => 'adminflag'));
+			echo $form->checkboxListRow(
+				$model,
+				'accessflags',
+				Amxadmins::getFlags(),
+				array('class' => 'adminflag')
+			);
 		?>
+
 	</div>
+
 	<div class="modal-footer">
 		<?php $this->widget('bootstrap.widgets.TbButton', array(
-			'label'=>'Install',
+			'label'=>'Confirm',
 			'type'=>'primary',
 			'htmlOptions'=>array(
 				'id'=>'setFlags',
 			),
 		));
+
 		$this->widget('bootstrap.widgets.TbButton', array(
 			'label'=>'Cancel',
 			'url'=>'#',
@@ -242,20 +332,63 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 			),
 		)); ?>
 	</div>
+
 	<?php
 	$this->endWidget();
 
 	if($model->isNewRecord):?>
-		<hr class="row-divider">
-		<button class="btn btn-info" type="button" onclick="$('#webrights').slideToggle('slow');">Add Web Admin</button>
-		<div id="webrights" style="display: none"><br>
-			<?php echo $form->textFieldRow($webadmins,'username',array('class' => 'span6','size'=>32,'maxlength'=>32, 'value' => 'Amx admin nickname will be used', 'disabled' => 'disabled'));?>
-			<?php echo $form->passwordFieldRow($webadmins,'password',array('class' => 'span6','size'=>32,'maxlength'=>32, 'value' => '')); ?>
-			<?php echo $form->textFieldRow($webadmins,'email',array('class' => 'span6','size'=>60,'maxlength'=>64)); ?>
-			<?php echo $form->dropdownListRow($webadmins,'level', Levels::getList(), array('class' => 'span6')); ?>
-		</div>
-	<?php endif;?>
 
+		<hr class="row-divider">
+
+		<button class="btn btn-info" type="button" onclick="$('#webrights').slideToggle('slow');">
+			Add Web Admin
+		</button>
+
+		<div id="webrights" style="display: none"><br>
+			<?php
+			echo $form->textFieldRow(
+				$webadmins,
+				'username',
+				array(
+					'class' => 'span6',
+					'size'=>32,
+					'maxlength'=>32,
+					'value' => 'Amx admin nickname will be used',
+					'disabled' => 'disabled'
+				)
+			);
+
+			echo $form->passwordFieldRow(
+				$webadmins,
+				'password',
+				array(
+					'class' => 'span6',
+					'size'=>32,
+					'maxlength'=>32,
+					'value' => ''
+				)
+			);
+
+			echo $form->textFieldRow(
+				$webadmins,
+				'email',
+				array(
+					'class' => 'span6',
+					'size'=>60,
+					'maxlength'=>64
+				)
+			);
+
+			echo $form->dropdownListRow(
+				$webadmins,
+				'level',
+				Levels::getList(),
+				array('class' => 'span6')
+			);
+			?>
+		</div>
+
+	<?php endif;?>
 
 	<div class="form-actions">
 		<?php $this->widget('bootstrap.widgets.TbButton', array(
