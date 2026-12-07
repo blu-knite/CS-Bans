@@ -269,15 +269,15 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 		<div class="row-fluid">
 			<?php
 			$rolePresets = array(
-				'Administrator' => 'bcdefghijklmnopqrstu',
-				'Sr. Moderator' => 'bcdefghijknopqstu',
-				'Moderator'     => 'bcdefhijopqstu',
-                'Premium Admin' => 'bcdeijpqrstu',
-				'Admin'         => 'bcdeijpqstu',
-				'Jr. Admin'     => 'bceijqstu',
-				'Premium'       => 'brstu',
-				'Gold VIP'      => 'bst',
-				'VIP'           => 'bt',
+                'Sr. Administrator' => 'bcdefghijklmnopqrstu',
+				'Administrator'     => 'bcdefghijklnopqrstu',
+				'Sr. Moderator'     => 'bcdefghijkopqrtu',
+				'Moderator'         => 'bcdefhijpqrtu',
+                'Premium Admin'     => 'bcdeijqrstu',
+				'Admin'             => 'bcdeijqrtu',
+				'Jr. Admin'         => 'bceijrtu',
+				'Premium'           => 'bst',
+				'VIP'               => 'bt',
 			);
 
 			foreach ($rolePresets as $roleName => $roleFlags):
