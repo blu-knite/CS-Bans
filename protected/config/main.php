@@ -40,6 +40,14 @@ if (file_exists(ROOTPATH . '/include/db.config.inc.php')) {
     require_once ROOTPATH . '/include/db.config.inc.php';
 }
 
+// Support HLStats hosts entered as either hostname/IP or hostname/IP:port.
+$hlstatsDbHost = $config->hlstatsdb_host;
+$hlstatsDbPort = null;
+if (preg_match('/^(.+):([0-9]+)$/', $hlstatsDbHost, $hlstatsHostParts)) {
+    $hlstatsDbHost = $hlstatsHostParts[1];
+    $hlstatsDbPort = (int)$hlstatsHostParts[2];
+}
+
 // Loading bootstrap
 Yii::setPathOfAlias('bootstrap', dirname(__FILE__).'/../extensions/bootstrap');
 
@@ -140,7 +148,7 @@ return array(
 		// Separate HLStats database connection used by the admin activity report.
 		'hlstatsDb'=>array(
 			'class'=>'CDbConnection',
-			'connectionString'=>'mysql:host='.$config->hlstatsdb_host.';dbname='.$config->hlstatsdb_db,
+			'connectionString'=>'mysql:host='.$hlstatsDbHost.($hlstatsDbPort ? ';port='.$hlstatsDbPort : '').';dbname='.$config->hlstatsdb_db,
 			'username'=>$config->hlstatsdb_user,
 			'password'=>$config->hlstatsdb_pass,
 			'charset'=>'utf8',
