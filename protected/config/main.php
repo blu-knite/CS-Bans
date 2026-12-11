@@ -137,6 +137,16 @@ return array(
 			'autoConnect' => FALSE,
 			'schemaCachingDuration' => 0,  // 0 = disabled (prevents stale schema cache errors)
 		),
+		// Separate HLStats database connection used by the admin activity report.
+		'hlstatsDb'=>array(
+			'class'=>'CDbConnection',
+			'connectionString'=>'mysql:host='.$config->hlstatsdb_host.';dbname='.$config->hlstatsdb_db,
+			'username'=>$config->hlstatsdb_user,
+			'password'=>$config->hlstatsdb_pass,
+			'charset'=>'utf8',
+			'emulatePrepare'=>true,
+			'autoConnect'=>false,
+		),
 		'cache'=>array(
 			//'class'=>'system.caching.CDummyCache',
 			'class'=>'system.caching.CFileCache',
