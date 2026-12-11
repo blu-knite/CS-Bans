@@ -181,6 +181,7 @@ return array(
 	'params'=>array(
 		'adminEmail'=>'webmaster@example.com',
 		'dbname' => $config->db_db,
+		'hlstatsTablePrefix' => $config->hlstatsdb_prefix,
 		'Version' => '1.3.4',
 	),
 );
