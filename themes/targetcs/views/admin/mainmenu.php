@@ -39,6 +39,7 @@ $this->widget('bootstrap.widgets.TbTabs', array(
 					<li><a href="' . Yii::app()->createUrl('/admin/reasons') . '" class="btn"'.($activebtn == 'servreasons' ? $disabled : '').'>Ban Reasons</a></li>
 					<li><a href="' . Yii::app()->createUrl('/amxadmins/admin') . '" class="btn"'.($activebtn == 'servamxadmins' ? $disabled : '').'>Admins</a></li>
 					<li><a href="' . Yii::app()->createUrl('/amxadmins/adminsonservers') . '" class="btn"'.($activebtn == 'servadmassign' ? $disabled : '').'>Assign Admins</a></li>
+					<li><a href="' . Yii::app()->createUrl('/amxadmins/activity') . '" class="btn"'.($activebtn == 'servactivity' ? $disabled : '').'>Admin Activity</a></li>
 				</ul>',
 			'active' => $active == 'server'
 		),
