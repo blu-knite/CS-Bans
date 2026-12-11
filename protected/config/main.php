@@ -22,6 +22,11 @@ class conf
 	public $db_pass = null;
 	public $db_db = null;
 	public $db_prefix = null;
+	public $hlstatsdb_host = null;
+	public $hlstatsdb_user = null;
+	public $hlstatsdb_pass = null;
+	public $hlstatsdb_db = null;
+	public $hlstatsdb_prefix = null;
 	public $robo_login = null;
 	public $robo_pass1 = null;
 	public $robo_pass2 = null;
