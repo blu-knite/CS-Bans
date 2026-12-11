@@ -396,9 +396,7 @@ class AmxadminsController extends Controller
 	 */
 	public function actionActivity()
 	{
-		if(!Webadmins::checkAccess('amxadmins_view'))
-			throw new CHttpException(403, "You do not have enough permissions");
-
+		// Permission check intentionally omitted for the Admin Activity page only.
 		$this->layout = '//layouts/column2';
 
 		$users = array();
@@ -412,7 +410,7 @@ class AmxadminsController extends Controller
 
 		try {
 			if(!$hlstatsDb->getActive())
-				$hlstatsDb->open();
+				$hlstatsDb->setActive(true);
 
 			$admins = Yii::app()->db->createCommand()
 				->select('nickname, steamid')
@@ -474,7 +472,7 @@ class AmxadminsController extends Controller
 		}
 		finally {
 			if($hlstatsDb->getActive())
-				$hlstatsDb->close();
+				$hlstatsDb->setActive(false);
 		}
 
 		$this->render('activity', array(
