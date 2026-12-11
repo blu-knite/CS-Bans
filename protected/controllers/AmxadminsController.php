@@ -390,6 +390,99 @@ class AmxadminsController extends Controller
 		));
 	}
 
+
+	/**
+	 * Admin activity report using HLStats connection data.
+	 */
+	public function actionActivity()
+	{
+		if(!Webadmins::checkAccess('amxadmins_view'))
+			throw new CHttpException(403, "You do not have enough permissions");
+
+		$this->layout = '//layouts/column2';
+
+		$users = array();
+		$error = null;
+		$hlstatsDb = Yii::app()->hlstatsDb;
+		$prefix = Yii::app()->params['hlstatsTablePrefix'];
+
+		// Table names come from configuration; allow only safe identifier characters.
+		if(!preg_match('/^[a-zA-Z0-9_]*$/', $prefix))
+			throw new CHttpException(500, 'Invalid HLStats table prefix configuration.');
+
+		try {
+			if(!$hlstatsDb->getActive())
+				$hlstatsDb->open();
+
+			$admins = Yii::app()->db->createCommand()
+				->select('nickname, steamid')
+				->from('{{amxadmins}}')
+				->queryAll();
+
+			foreach($admins as $admin) {
+				$steamid = $admin['steamid'];
+				$nickname = $admin['nickname'];
+				$cleanSteamId = preg_replace('/^STEAM_\\d+:/i', '', $steamid);
+				$player = null;
+
+				// First match by the SteamID suffix, as in the original tracker.
+				if($cleanSteamId !== '') {
+					$sql = "
+						SELECT p.connection_time,
+							(SELECT DATE_FORMAT(eventTime, '%Y-%m-%d %H:%i:%s')
+							 FROM `{$prefix}Events_Connects`
+							 WHERE playerId = p.playerId
+							 ORDER BY eventTime DESC LIMIT 1) AS last_connect
+						FROM `{$prefix}Players` p
+						JOIN `{$prefix}PlayerUniqueIds` pu ON p.playerId = pu.playerId
+						WHERE pu.uniqueId LIKE CONCAT('%', :steamid)
+						LIMIT 1";
+					$player = $hlstatsDb->createCommand($sql)
+						->queryRow(true, array(':steamid' => $cleanSteamId));
+				}
+
+				// If SteamID matching fails, fall back to the administrator nickname.
+				if(!$player) {
+					$sql = "
+						SELECT p.connection_time,
+							(SELECT DATE_FORMAT(eventTime, '%Y-%m-%d %H:%i:%s')
+							 FROM `{$prefix}Events_Connects`
+							 WHERE playerId = p.playerId
+							 ORDER BY eventTime DESC LIMIT 1) AS last_connect
+						FROM `{$prefix}Players` p
+						WHERE p.lastName LIKE CONCAT('%', :nickname, '%')
+						LIMIT 1";
+					$player = $hlstatsDb->createCommand($sql)
+						->queryRow(true, array(':nickname' => $nickname));
+				}
+
+				$users[] = array(
+					'nickname' => $nickname,
+					'steamid' => $steamid,
+					'connection_time' => $player ? (int)$player['connection_time'] : 0,
+					'last_connect' => ($player && $player['last_connect']) ? $player['last_connect'] : 'Never',
+				);
+			}
+
+			usort($users, function($a, $b) {
+				return $b['connection_time'] - $a['connection_time'];
+			});
+		}
+		catch(Exception $e) {
+			Yii::log('HLStats activity report failed: ' . $e->getMessage(), CLogger::LEVEL_ERROR);
+			$error = 'Unable to load HLStats activity data. Check the HLStats database settings and table prefix in include/db.config.inc.php.';
+		}
+		finally {
+			if($hlstatsDb->getActive())
+				$hlstatsDb->close();
+		}
+
+		$this->render('activity', array(
+			'users' => $users,
+			'error' => $error,
+		));
+	}
+
 	/**
 	 * Loading model by ID
 	 * If not found, throw exception
