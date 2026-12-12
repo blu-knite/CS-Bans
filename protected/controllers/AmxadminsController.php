@@ -418,6 +418,28 @@ class AmxadminsController extends Controller
 
 
 	/**
+	 * Manage player nickname registrations.
+	 * Only exact access='b' and flags='a' accounts are displayed.
+	 */
+	public function actionPlayers()
+	{
+		if(!Webadmins::checkAccess('amxadmins_view'))
+			throw new CHttpException(403, "You do not have enough permissions");
+
+		$model = new Amxadmins('search');
+		$model->unsetAttributes();
+
+		if(isset($_GET['Amxadmins']))
+			$model->attributes = $_GET['Amxadmins'];
+
+		$this->render('players', array(
+			'model' => $model,
+			'players' => $model->search(array('b'), false, 'a'),
+		));
+	}
+
+
+	/**
 	 * Admin activity report using HLStats connection data.
 	 */
 	public function actionActivity()
