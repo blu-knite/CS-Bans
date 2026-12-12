@@ -387,7 +387,7 @@ class AmxadminsController extends Controller
 
 		$this->render('admin',array(
 			'model'=>$model,
-			'admins'=>$model->search(array('bt', 'bst'), true),
+			'admins'=>$model->search(array('bt', 'bst'), true, null, true),
 		));
 	}
 
