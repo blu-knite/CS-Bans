@@ -30,7 +30,7 @@ $this->menu=array(
 <?php $this->widget('bootstrap.widgets.TbGridView',array(
 	'type' => 'bordered stripped',
 	'id'=>'amxadmins-grid',
-	'dataProvider'=>$model->search(),
+	'dataProvider'=>$admins,
 	'filter'=>$model,
 	'enableSorting' => FALSE,
 	'summaryText' => 'Showing {start} to {end} of {count} admins. Page {page} of {pages}',
