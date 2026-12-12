@@ -90,8 +90,9 @@ class Amxadmins extends CActiveRecord
 			array('accessflags, addtake, servers', 'safe'),
 			array('icq, ashow, days, change', 'numerical', 'integerOnly'=>true),
 			array('username, access, flags, steamid, nickname', 'length', 'max'=>32),
+			array('email', 'length', 'max'=>64),
 			array('password', 'length', 'max'=>50),
-			array('id, username, password, access, flags, steamid, nickname, icq, ashow, created, expired, days', 'safe',  'on'=>'search'),
+			array('id, username, password, access, flags, steamid, nickname, email, icq, ashow, created, expired, days', 'safe',  'on'=>'search'),
 		);
 	}
 
@@ -117,6 +118,7 @@ class Amxadmins extends CActiveRecord
 			'flags' => 'Admin Type',
 			'steamid' => 'Steamid/IP/Nickname',
 			'nickname' => 'Nickname',
+			'email' => 'Email',
 			'icq' => 'ICQ',
 			'ashow' => 'Show in admin list',
 			'created' => 'Date Added',
@@ -129,7 +131,7 @@ class Amxadmins extends CActiveRecord
 		);
 	}
 
-	public function search($accessValues = null, $excludeAccess = false)
+	public function search($accessValues = null, $excludeAccess = false, $authFlags = null)
 	{
 		$criteria=new CDbCriteria;
 
@@ -140,6 +142,7 @@ class Amxadmins extends CActiveRecord
 		$criteria->compare('flags',$this->flags,true);
 		$criteria->compare('steamid',$this->steamid,true);
 		$criteria->compare('nickname',$this->nickname,true);
+		$criteria->compare('email',$this->email,true);
 		$criteria->compare('icq',$this->icq);
 		$criteria->compare('ashow',$this->ashow);
 		$criteria->compare('created',$this->created);
@@ -153,6 +156,12 @@ class Amxadmins extends CActiveRecord
 			} else {
 				$criteria->addInCondition('access', $accessValues);
 			}
+		}
+
+		// Optional exact authentication-type filtering.
+		if ($authFlags !== null) {
+			$criteria->addCondition('flags = :authFlags');
+			$criteria->params[':authFlags'] = $authFlags;
 		}
 		//$criteria->order = 'nickname ASC';
 
