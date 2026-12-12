@@ -3,10 +3,10 @@
  * Manage VIP, Premium and Premium Admin accounts.
  */
 
-$this->pageTitle = Yii::app()->name . ' :: Admin Center - VIP & Premium';
+$this->pageTitle = Yii::app()->name . ' :: Admin Center - VIPs';
 $this->breadcrumbs = array(
     'Admin Center' => array('/admin/index'),
-    'VIP & Premium'
+    'VIPs'
 );
 
 $this->renderPartial('/admin/mainmenu', array('active' => 'server', 'activebtn' => 'servamxvip'));
@@ -16,7 +16,7 @@ $this->menu = array(
 );
 ?>
 
-<h2>VIP & Premium Members</h2>
+<h2>Manage VIP & Premium Members</h2>
 
 <?php $this->widget('bootstrap.widgets.TbGridView', array(
     'type' => 'bordered stripped',
