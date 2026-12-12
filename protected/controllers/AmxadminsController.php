@@ -387,6 +387,32 @@ class AmxadminsController extends Controller
 
 		$this->render('admin',array(
 			'model'=>$model,
+			'admins'=>$model->search(array('bt', 'bst'), true),
+		));
+	}
+
+	/**
+	 * Manage VIP, Premium and Premium Admin accounts.
+	 * Premium Admin is intentionally also retained in the main Admins list.
+	 */
+	public function actionVip()
+	{
+		if(!Webadmins::checkAccess('amxadmins_view'))
+			throw new CHttpException(403, "You do not have enough permissions");
+
+		$model = new Amxadmins('search');
+		$model->unsetAttributes();
+
+		if(isset($_GET['Amxadmins']))
+			$model->attributes = $_GET['Amxadmins'];
+
+		$this->render('vip', array(
+			'model' => $model,
+			'admins' => $model->search(array(
+				'bt',                 // VIP
+				'bst',                // Premium
+				'bcdeijqrstu',        // Premium Admin
+			)),
 		));
 	}
 
