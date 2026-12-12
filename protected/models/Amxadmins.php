@@ -207,17 +207,12 @@ class Amxadmins extends CActiveRecord
 
 		if($this->isNewRecord) {
 			$this->created = time();
-            if($this->password && $this->scenario != 'buy') {
-                $this->password = md5($this->password);
-            }
             if($this->flags != 'a' && !$this->password) {
                 $this->flags .= 'e';
             }
 			$this->expired = $this->days != 0 ? ($this->days * 86400) + time() : 0;
 		} else {
-			if ($this->password) {
-                $this->password = md5($this->password);
-            } else {
+			if (!$this->password) {
                 $oldadmin = Amxadmins::model()->findByPk($this->id);
                 if ($oldadmin->password && !$removePwd) {
                     $this->password = $oldadmin->password;
@@ -246,7 +241,6 @@ class Amxadmins extends CActiveRecord
 		}
 		return parent::beforeSave();
 	}
-
 	protected function afterValidate() {
 
 		if ($this->scenario == 'buy') {
