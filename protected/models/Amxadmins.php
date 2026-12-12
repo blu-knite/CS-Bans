@@ -131,7 +131,7 @@ class Amxadmins extends CActiveRecord
 		);
 	}
 
-	public function search($accessValues = null, $excludeAccess = false, $authFlags = null)
+	public function search($accessValues = null, $excludeAccess = false, $authFlags = null, $excludePlayers = false)
 	{
 		$criteria=new CDbCriteria;
 
@@ -164,6 +164,11 @@ class Amxadmins extends CActiveRecord
 			$criteria->params[':authFlags'] = $authFlags;
 		}
 		//$criteria->order = 'nickname ASC';
+
+		// Exclude nickname-based player registrations from the main Admins page.
+		if ($excludePlayers) {
+			$criteria->addCondition("NOT (access = 'b' AND flags = 'a')");
+		}
 
 		return new CActiveDataProvider($this, array(
 			'criteria'=>$criteria,
