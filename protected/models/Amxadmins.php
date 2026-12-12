@@ -107,7 +107,7 @@ class Amxadmins extends CActiveRecord
 		);
 	}
 
-	public function search()
+	public function search($accessValues = null, $excludeAccess = false)
 	{
 		$criteria=new CDbCriteria;
 
@@ -123,6 +123,15 @@ class Amxadmins extends CActiveRecord
 		$criteria->compare('created',$this->created);
 		$criteria->compare('expired',$this->expired);
 		$criteria->compare('days',$this->days);
+
+		// Optional exact access-role filtering for the Admins and VIP pages.
+		if ($accessValues !== null && !empty($accessValues)) {
+			if ($excludeAccess) {
+				$criteria->addNotInCondition('access', $accessValues);
+			} else {
+				$criteria->addInCondition('access', $accessValues);
+			}
+		}
 		//$criteria->order = 'nickname ASC';
 
 		return new CActiveDataProvider($this, array(
