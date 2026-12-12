@@ -269,17 +269,7 @@ $form=$this->beginWidget('bootstrap.widgets.TbActiveForm',array(
 
 		<div class="row-fluid">
 			<?php
-			$rolePresets = array(
-                'Sr. Administrator' => 'bcdefghijklmnopqrstu',
-				'Administrator'     => 'bcdefghijklnopqrstu',
-				'Sr. Moderator'     => 'bcdefghijkopqrtu',
-				'Moderator'         => 'bcdefhijpqrtu',
-                'Premium Admin'     => 'bcdeijqrstu',
-				'Admin'             => 'bcdeijqrtu',
-				'Jr. Admin'         => 'bceijrtu',
-				'Premium'           => 'bst',
-				'VIP'               => 'bt',
-			);
+			$rolePresets = Amxadmins::getRolePresets();
 
 			foreach ($rolePresets as $roleName => $roleFlags):
 			?>
