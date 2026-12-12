@@ -43,6 +43,28 @@ class Amxadmins extends CActiveRecord
 	}
 
 
+	/**
+	 * Return predefined admin role access-flag presets.
+	 *
+	 * Keep role definitions here so they can be reused by views and controllers.
+	 */
+	public static function getRolePresets()
+	{
+		return array(
+			'Sr. Administrator' => 'bcdefghijklmnopqrstu',
+			'Administrator'     => 'bcdefghijklnopqrstu',
+			'Sr. Moderator'     => 'bcdefghijkopqrtu',
+			'Moderator'         => 'bcdefhijpqrtu',
+			'Premium Admin'     => 'bcdeijqrstu',
+			'Admin'             => 'bcdeijqrtu',
+			'Jr. Admin'         => 'bceijrtu',
+			'Premium'           => 'bst',
+			'VIP'               => 'bt',
+		);
+	}
+
+
+
 	public function getAccessflags() {
 
 		return str_split($this->access);
