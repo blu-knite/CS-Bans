@@ -31,8 +31,6 @@ function formatAdminConnectionTime($seconds)
 }
 ?>
 
-<h2><?php echo CHtml::encode($page); ?></h2>
-<p class="muted">HLStats connection totals and most recent connection for each AMXBans administrator.</p>
 
 <?php if($error): ?>
 	<div class="alert alert-error"><?php echo CHtml::encode($error); ?></div>
